@@ -75,7 +75,10 @@ button, input { font: inherit; color: inherit; }
 .bar-inner { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .brand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: .02em; margin: 0; color: var(--muted); text-transform: uppercase; }
-.search { display: flex; gap: 8px; }
+.search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } /* row 1: passage; row 2: translation + Search */
+.search .qwrap { grid-column: 1 / -1; }
+.search .tr-pick { display: flex; }
+.search .tr-pick select { width: 100%; min-height: 44px; }
 .search input {
   flex: 1; min-width: 0;
   padding: 11px 14px;
@@ -109,10 +112,8 @@ button, input { font: inherit; color: inherit; }
 .sugg-h { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 4px 8px 6px; }
 .sugg-list { display: grid; }
 .sugg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; }
-.sugg-books { /* two columns that run downwards, in Bible order (Matthew, Mark, Luke… under each other) */
-  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows, 20), auto); grid-auto-flow: column;
-  gap: 4px; margin-bottom: 6px;
-}
+.sugg-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
+.sugg-books { display: grid; gap: 4px; }
 .sugg .sugg-books button { padding: 8px 10px; min-height: 38px; font-size: 14px; background: var(--chip); }
 .sugg { max-height: min(70vh, 520px); }
 .sugg button {
@@ -424,6 +425,14 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
   <div class="bar-inner">
     <div class="brand">
       <h1>Bible Study Commentary</h1>
+    </div>
+    <form class="search" id="search-form" autocomplete="off">
+      <label for="q" class="sr" style="position:absolute;left:-9999px">Passage</label>
+      <div class="qwrap">
+        <input id="q" name="q" type="search" inputmode="text" placeholder="Tap to pick a book, or type" enterkeyhint="search" spellcheck="false" autocapitalize="words"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
+        <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></div>
+      </div>
       <label class="tr-pick"><span class="sr">Translation</span>
         <select id="tr-select" aria-label="Translation">
           <option value="nasb">NASB 2020</option>
@@ -432,14 +441,6 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
           <option value="rvr">Reina-Valera 1909</option>
         </select>
       </label>
-    </div>
-    <form class="search" id="search-form" autocomplete="off">
-      <label for="q" class="sr" style="position:absolute;left:-9999px">Passage</label>
-      <div class="qwrap">
-        <input id="q" name="q" type="search" inputmode="text" placeholder="Tap to pick a book, or type one" enterkeyhint="search" spellcheck="false" autocapitalize="words"
-          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg">
-        <div class="sugg" id="sugg" role="listbox" aria-label="Suggestions" hidden></div>
-      </div>
       <button class="btn" type="submit" id="go">Search</button>
     </form>
     <p class="error" id="err"></p>
@@ -991,8 +992,9 @@ function setFull(on) {
   rootEl.classList.toggle('passage-full', on);
   // In full screen the passage tools (bookmark, text size, full screen) move up beside the translation dropdown.
   const tools = document.querySelector('.ref-tools');
-  if (on) document.querySelector('.brand').appendChild(tools);
-  else document.querySelector('.ref').appendChild(tools);
+  const pick = document.querySelector('.tr-pick');
+  if (on) { document.querySelector('.brand').append(pick, tools); }
+  else { document.querySelector('.ref').appendChild(tools); $('search-form').insertBefore(pick, $('go')); }
   const b = document.querySelector('.pfull');
   b.setAttribute('aria-pressed', String(on));
   b.querySelector('.lbl').textContent = on ? 'Exit full screen' : 'Full screen';
@@ -1390,8 +1392,11 @@ function renderSugg() {
   sItems = secs.flatMap(x => x.items); sActive = -1;
   if (!sItems.length || document.activeElement !== qIn) { closeSugg(); return; }
   let i = 0;
-  sugg.innerHTML = secs.map(sec => `<div class="sugg-h">${esc(sec.head)}</div><div class="${sec.grid === 'nums' ? 'sugg-grid' : sec.grid === 'books' ? 'sugg-books' : 'sugg-list'}"${sec.grid === 'books' ? ` style="--rows:${Math.ceil(sec.items.length / 2)}"` : ''}>${
-    sec.items.map(it => { const n = i++; return `<button type="button" role="option" id="sg-${n}" data-i="${n}" aria-selected="false" tabindex="-1">${esc(it.label)}${it.meta ? `<span class="meta">${esc(it.meta)}</span>` : ''}</button>`; }).join('')}</div>`).join('');
+  const btns = sec => sec.items.map(it => { const n = i++; return `<button type="button" role="option" id="sg-${n}" data-i="${n}" aria-selected="false" tabindex="-1">${esc(it.label)}${it.meta ? `<span class="meta">${esc(it.meta)}</span>` : ''}</button>`; }).join('');
+  const lists = secs.filter(s => s.grid !== 'books'), books = secs.filter(s => s.grid === 'books');
+  sugg.innerHTML = lists.map(sec => `<div class="sugg-h">${esc(sec.head)}</div><div class="${sec.grid === 'nums' ? 'sugg-grid' : 'sugg-list'}">${btns(sec)}</div>`).join('')
+    // Old Testament down the left column, New Testament down the right
+    + (books.length ? `<div class="sugg-cols">${books.map(sec => `<div><div class="sugg-h">${esc(sec.head)}</div><div class="sugg-books">${btns(sec)}</div></div>`).join('')}</div>` : '');
   sugg.hidden = false; qIn.setAttribute('aria-expanded', 'true');
   sugg.scrollTop = 0;
 }
