@@ -78,3 +78,12 @@ Keep each row's link as a fallback if the embed comes up blank.
 - Keyboard (desktop): / search, ←/→ verse, 1/2/3 tabs, F full screen, [ hide passage, +/- text size, B bookmark.
 - Bookmarks and recent passages (localStorage bsc-bm, bsc-recent) appear in the search picker when the box is
   empty. Text size A−/A+ (bsc-ts) scales the passage and the commentaries.
+
+## Offline
+- sw.js (service worker): network first for this site's files, keeps copies so the app opens offline; this also
+  makes Chrome on Android install it as an app (no browser badge on the icon).
+- "Download offline version" saves every file in data/offline-files.json (World English Bible data/web-*.json,
+  Matthew Henry, the classic commentaries, the Enduring Word index) into the 'bsc-offline' cache; then the button
+  is gone for good (localStorage bsc-offline). Run build/offline_list.py after changing anything in data/.
+- With no connection the passage comes from the WEB (renderOfflineText), a fading notice says so, Enduring Word
+  shows a "needs an internet connection" note, and verse previews use the WEB. Coming back online switches back.
