@@ -201,6 +201,39 @@ a.xref:hover { color: var(--accent); text-decoration-color: currentColor; }
 .refpop .txt sup { font-family: var(--font-ui); font-size: 10px; color: var(--muted); margin-right: 2px; }
 .refpop .go { margin-top: 10px; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .kbd-hint { display: none; }
+.selbar { display: none; }
+@media (max-width: 1023px) {
+  .selbar {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 65; transform: translateY(110%);
+    transition: transform .28s ease; pointer-events: none;
+  }
+  .selbar.on { transform: none; pointer-events: auto; }
+  html.paged .selbar { transform: translateY(110%); pointer-events: none; } /* hidden behind a full-screen commentary */
+  .selrow {
+    display: flex; align-items: center; gap: 8px; background: var(--surface); border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px rgba(0,0,0,.12); padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    position: relative; z-index: 2;
+  }
+  .selx { border: 0; background: var(--chip); color: var(--ink); width: 36px; height: 36px; border-radius: 50%; font-size: 15px; cursor: pointer; flex: none; }
+  .sellbl { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .selbtn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .selbtn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .selbtn .car { display: inline-block; transition: transform .2s; }
+  .selbtn[aria-expanded="true"] .car { transform: rotate(180deg); }
+  .selmenu {
+    position: absolute; left: 8px; right: 8px; bottom: 100%; z-index: 1; display: grid; gap: 6px; padding: 10px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,.14);
+    transform: translateY(calc(100% + 80px)); transition: transform .28s ease; visibility: hidden;
+  }
+  .selmenu.on { transform: none; visibility: visible; }
+  .selmenu button {
+    display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .selmenu button small { grid-column: 2; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .selmenu .dot { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--stripe); }
+  body.selecting main { padding-bottom: 96px; } /* room for the bar */
+}
 .dl-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; box-sizing: border-box;
   border: 1px dashed var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 8px 12px;
@@ -532,6 +565,19 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="selbar" id="selbar" aria-hidden="true">
+  <div class="selmenu" id="selmenu" role="menu" aria-label="Commentaries">
+    <button type="button" role="menuitem" data-for="c-ew" style="--stripe: var(--ew)"><span class="dot"></span>Enduring Word<small>David Guzik</small></button>
+    <button type="button" role="menuitem" data-for="c-cl" style="--stripe: var(--bh)"><span class="dot"></span>Classic Commentaries<small>Barnes, Clarke, JFB, Poole…</small></button>
+    <button type="button" role="menuitem" data-for="c-mh" style="--stripe: var(--mh)"><span class="dot"></span>Matthew Henry<small>Complete commentary</small></button>
+  </div>
+  <div class="selrow">
+    <button type="button" class="selx" id="sel-x" aria-label="Clear the highlighted verses">✕</button>
+    <span class="sellbl" id="sel-lbl"></span>
+    <button type="button" class="selbtn" id="sel-copy">Copy</button>
+    <button type="button" class="selbtn primary" id="sel-com" aria-expanded="false" aria-controls="selmenu"><span class="lbl">Commentary</span> <span class="car">▴</span></button>
+  </div>
+</div>
 <div class="resizer" role="separator" aria-orientation="vertical" aria-label="Drag to resize the passage column" tabindex="0"></div>
 <script src="config.js"></script>
 <script src="https://pkg.api.bible/fumsV3.min.js" async></script>
@@ -792,7 +838,7 @@ function markVersesToggle() {
 // Clicking a verse number: outside the searched verses it opens that verse; inside them it points the
 // commentaries at it (Henry's and the classics' notes scroll to it, Enduring Word goes to its section).
 // The verse picked in the passage (null = none). Picking it again clears it.
-let selVerse = null;
+let selVerse = null, mhReady = Promise.resolve();
 function clearVerse() { selVerse = null; $('text').querySelectorAll('.vt.focus').forEach(e => e.classList.remove('focus')); }
 function onVerse(v, toggle = true) {
   const r = current; if (!r) return;
@@ -801,8 +847,75 @@ function onVerse(v, toggle = true) {
   clearVerse(); selVerse = v;
   $('text').querySelectorAll(`.vt[data-v="${v}"]`).forEach(e => e.classList.add('focus'));
   focusCommentaries(v);
-  // phones: go down to the commentary cards; whichever one is opened next starts at this verse
-  if (!isSplit()) document.querySelector('.comms').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- phones: highlight mode ----------
+   Tapping verses highlights them (tap again to un-highlight). A bar slides up with Copy and Commentary;
+   Commentary opens a menu of the three commentaries and goes to the chosen one at the first highlighted verse.
+   ✕, Copy or the phone's Back button leaves highlight mode. */
+const selSet = new Set();
+let selBack = false;
+const selFirst = () => selSet.size ? Math.min(...selSet) : null;
+function selRender() {
+  $('text').querySelectorAll('.vt.focus').forEach(e => e.classList.remove('focus'));
+  selSet.forEach(v => $('text').querySelectorAll(`.vt[data-v="${v}"]`).forEach(e => e.classList.add('focus')));
+  selVerse = selFirst();
+  const on = selSet.size > 0, bar = $('selbar');
+  bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', String(!on)); document.body.classList.toggle('selecting', on);
+  if (!on) { selMenu(false); return; }
+  $('sel-lbl').textContent = selLabel();
+  $('sel-com').querySelector('.lbl').textContent = `Commentary on v. ${selVerse}`;
+}
+function selLabel() {
+  const r = current, vs = [...selSet].sort((a, b) => a - b), parts = [];
+  for (let i = 0; i < vs.length; i++) { let j = i; while (vs[j + 1] === vs[j] + 1) j++; parts.push(i === j ? `${vs[i]}` : `${vs[i]}–${vs[j]}`); i = j; }
+  return `${r.book.name === 'Psalms' ? 'Psalm' : r.book.name} ${r.c1}:${parts.join(', ')}`;
+}
+function selToggle(v) {
+  if (!selSet.size) { try { history.pushState({ sel: 1 }, ''); } catch (e) {} }
+  if (selSet.has(v)) selSet.delete(v); else selSet.add(v);
+  if (!selSet.size) { selExit(); return; }
+  selRender();
+}
+function selExit(fromBack = false) {
+  const had = selSet.size > 0; selSet.clear(); selRender();
+  if (had && !fromBack && history.state && history.state.sel) { selBack = true; history.back(); }
+}
+function selMenu(open) {
+  $('selmenu').classList.toggle('on', open); $('sel-com').setAttribute('aria-expanded', String(open));
+}
+$('sel-x').addEventListener('click', () => selExit());
+$('sel-com').addEventListener('click', () => selMenu(!$('selmenu').classList.contains('on')));
+$('sel-copy').addEventListener('click', async () => {
+  const vs = [...selSet].sort((a, b) => a - b);
+  const body = vs.map(v => `${v} ` + [...$('text').querySelectorAll(`.vt[data-v="${v}"]`)].map(e => e.textContent).join(' ').replace(/\s+/g, ' ').trim()).join(' ');
+  const tr = $('offline-tag').hidden ? $('tr-select').selectedOptions[0].textContent : 'WEB';
+  const txt = `${selLabel()} (${tr})\n${body}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+  }
+  toast(ok ? `Copied ${selLabel()}` : 'Copy did not work on this browser.', 2200);
+  if (ok) selExit();
+});
+// A commentary from the menu opens in place (not as a full-screen page), at the first highlighted verse,
+// so the passage is still just a scroll up.
+let inlineNext = false;
+$('selmenu').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-for]'); if (!b) return;
+  selMenu(false);
+  const v = selFirst(), d = $(b.dataset.for);
+  document.querySelectorAll('details.c[open]').forEach(o => { if (o !== d) o.open = false; });
+  if (d.classList.contains('page')) { d.classList.remove('page'); document.documentElement.classList.remove('paged'); }
+  if (!d.open) { inlineNext = true; d.open = true; }
+  await mhReady; await new Promise(res => setTimeout(res, 150));
+  if (d.id === 'c-ew') { loadEW(); fitEW(); focusCommentaries(v); scrollToEl(d); }
+  else { focusCommentaries(v); if (!d.querySelector('.flash')) scrollToEl(d); }
+});
+function scrollToEl(el) {
+  const barH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
+  scrollTo({ top: el.getBoundingClientRect().top + scrollY - barH - 8, behavior: 'smooth' });
 }
 // In the full-screen passage the whole verse is clickable: it leaves full screen and opens the last
 // commentary tab at that verse's notes.
@@ -819,6 +932,7 @@ $('text').addEventListener('click', e => {
   if (!n) return;
   if (anyText && String(getSelection())) return; // selecting text, not clicking a verse
   if (full) { setFull(false); ensureTab(); setTimeout(() => onVerse(+n.dataset.v, false), 60); return; }
+  if (!isSplit()) { selToggle(+n.dataset.v); return; } // phones: highlight mode (copy / commentary)
   onVerse(+n.dataset.v);
 });
 $('text').addEventListener('mouseover', e => {
@@ -831,7 +945,8 @@ $('text').addEventListener('mouseleave', () => $('text').querySelectorAll('.hov'
 $('text').addEventListener('keydown', e => { const n = e.target.closest('.v[data-v]'); if (n && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onVerse(+n.dataset.v); } });
 function scrollPanel(target) {
   const body = target.closest('.c-body'); if (!body) return;
-  body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+  if (body.scrollHeight > body.clientHeight + 2) body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+  else scrollToEl(target); // a commentary opened in place on a phone: scroll the page
   target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
 }
 const covers = (el, v) => +el.dataset.a <= v && v <= +el.dataset.b;
@@ -1074,13 +1189,14 @@ splitMQ.addEventListener('change', () => {
   setBarH();
   const pg = document.querySelector('details.c.page'); if (pg) pg.classList.remove('page');
   document.documentElement.classList.remove('paged');
-  if (isSplit()) ensureTab(); else document.querySelectorAll('details.c[open]').forEach(d => { d.open = false; });
+  if (isSplit()) { ensureTab(); selExit(); } else document.querySelectorAll('details.c[open]').forEach(d => { d.open = false; });
 });
 document.querySelectorAll('details.c').forEach(d => d.addEventListener('toggle', () => {
   if (isSplit()) {
     if (d.open) document.querySelectorAll('details.c[open]').forEach(o => { if (o !== d) o.open = false; });
     syncTabs(); return;
   }
+  if (d.open && inlineNext) { inlineNext = false; return; } // opened in place from the highlight menu
   if (d.open) {
     document.querySelectorAll('details.c[open]').forEach(o => { if (o !== d) o.open = false; });
     d.classList.add('page'); document.documentElement.classList.add('paged'); setSumH(d);
@@ -1095,8 +1211,10 @@ document.querySelectorAll('details.c').forEach(d => d.addEventListener('toggle',
   }
 }));
 addEventListener('popstate', () => {
+  if (selBack) { selBack = false; return; }
   const d = document.querySelector('details.c.page[open]');
-  if (d) { closingByBack = true; d.open = false; }
+  if (d) { closingByBack = true; d.open = false; return; }
+  if (selSet.size) selExit(true);
 });
 addEventListener('resize', () => { const d = document.querySelector('details.c.page[open]'); if (d) setSumH(d); });
 
@@ -1434,8 +1552,8 @@ async function show(r, push = true) {
   document.title = `${refLabel(r)} · Bible Study Commentary`;
   $('q').value = refLabel(r).replace('–', '-');
   if (push) { try { history.replaceState(null, '', '#' + refHash(r)); } catch (e) { location.hash = refHash(r); } }
-  showCtx = false; selVerse = null; addRecent(r); syncBm(); closeSugg();
-  renderText(); renderMH(); renderEW(); renderCL(); renderNav(); ensureTab();
+  showCtx = false; selVerse = null; selSet.clear(); selRender(); addRecent(r); syncBm(); closeSugg();
+  renderText(); mhReady = renderMH(); renderEW(); renderCL(); renderNav(); ensureTab();
 }
 
 function setTranslation(t) {

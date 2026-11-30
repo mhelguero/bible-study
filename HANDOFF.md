@@ -87,3 +87,10 @@ Keep each row's link as a fallback if the embed comes up blank.
   is gone for good (localStorage bsc-offline). Run build/offline_list.py after changing anything in data/.
 - With no connection the passage comes from the WEB (renderOfflineText), a fading notice says so, Enduring Word
   shows a "needs an internet connection" note, and verse previews use the WEB. Coming back online switches back.
+
+## Phones: highlight mode
+- Tapping verses highlights them (tap again to un-highlight); a bar slides up from the bottom with ✕, the verses,
+  Copy and "Commentary on v. N" (the first highlighted verse). Copy puts "Book c:v (translation)" and the text on
+  the clipboard and leaves highlight mode. The commentary menu opens the chosen commentary in place (not as a
+  full-screen page) at that verse, so the passage is a scroll up. ✕ or Back leaves highlight mode.
+- Tapping a commentary card itself still opens it as a full-screen page.
