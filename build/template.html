@@ -866,10 +866,27 @@ function selRender() {
   $('sel-lbl').textContent = selLabel();
   $('sel-com').querySelector('.lbl').textContent = `Commentary on v. ${selVerse}`;
 }
+// Runs of consecutive verses: [[16, 18], [20, 20]]
+function selRuns() {
+  const vs = [...selSet].sort((a, b) => a - b), runs = [];
+  for (let i = 0; i < vs.length; i++) { let j = i; while (vs[j + 1] === vs[j] + 1) j++; runs.push([vs[i], vs[j]]); i = j; }
+  return runs;
+}
+const runTxt = ([a, b]) => a === b ? `${a}` : `${a}–${b}`;
 function selLabel() {
-  const r = current, vs = [...selSet].sort((a, b) => a - b), parts = [];
-  for (let i = 0; i < vs.length; i++) { let j = i; while (vs[j + 1] === vs[j] + 1) j++; parts.push(i === j ? `${vs[i]}` : `${vs[i]}–${vs[j]}`); i = j; }
-  return `${r.book.name === 'Psalms' ? 'Psalm' : r.book.name} ${r.c1}:${parts.join(', ')}`;
+  const r = current, nm = r.book.name === 'Psalms' ? 'Psalm' : r.book.name, parts = selRuns().map(runTxt).join(', ');
+  return r.book.chapters.length === 1 ? `${nm} ${parts}` : `${nm} ${r.c1}:${parts}`; // "Jude 1, 4", "John 3:16–18"
+}
+// A verse's text as printed: pieces within one line run together (a word can be split across formatting,
+// e.g. small caps), and a new line of poetry or paragraph starts after a space.
+function verseText(v) {
+  let out = '', prevBlock = null;
+  for (const e of $('text').querySelectorAll(`.vt[data-v="${v}"]`)) {
+    const block = e.closest('p, div');
+    if (prevBlock && block !== prevBlock) out += ' ';
+    out += e.textContent; prevBlock = block;
+  }
+  return out.replace(/\s+/g, ' ').trim();
 }
 function selToggle(v) {
   if (!selSet.size) { try { history.pushState({ sel: 1 }, ''); } catch (e) {} }
@@ -887,9 +904,10 @@ function selMenu(open) {
 $('sel-x').addEventListener('click', () => selExit());
 $('sel-com').addEventListener('click', () => selMenu(!$('selmenu').classList.contains('on')));
 $('sel-copy').addEventListener('click', async () => {
-  const vs = [...selSet].sort((a, b) => a - b);
-  const body = vs.map(v => `${v} ` + [...$('text').querySelectorAll(`.vt[data-v="${v}"]`)].map(e => e.textContent).join(' ').replace(/\s+/g, ' ').trim()).join(' ');
-  const tr = $('offline-tag').hidden ? $('tr-select').selectedOptions[0].textContent : 'WEB';
+  const runs = selRuns(), tr = $('offline-tag').hidden ? $('tr-select').selectedOptions[0].textContent : 'WEB';
+  const runText = ([a, b]) => { const s = []; for (let v = a; v <= b; v++) s.push(verseText(v)); return s.join(' '); };
+  // one stretch of verses: the reference, then the text; separate stretches: each on its own line with its verses
+  const body = runs.length === 1 ? runText(runs[0]) : runs.map(run => `(${runTxt(run)}) ${runText(run)}`).join('\n');
   const txt = `${selLabel()} (${tr})\n${body}`;
   let ok = false;
   try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
