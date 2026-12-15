@@ -399,6 +399,11 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
   }
   .bar-inner { max-width: none; padding: 0 8px; }
   .welcome { width: var(--left-w); box-sizing: border-box; margin: 0; padding-top: calc(var(--bar-h, 0px) + 40px); }
+  /* start page (no passage yet): the header and search are centred across the whole window */
+  html.home .bar { position: sticky; width: auto; border-right: 0; }
+  html.home .bar-inner { max-width: 760px; margin: 0 auto; padding: 0; }
+  html.home .welcome { width: auto; max-width: 760px; margin: 0 auto; padding-top: 56px; font-size: 17px; }
+  html.home .resizer { display: none; }
   main {
     width: var(--left-w); max-width: none; margin: 0; box-sizing: border-box; border-right: 1px solid var(--line);
     padding: calc(var(--bar-h, 0px) + 20px) 24px 0; min-height: 100vh; min-height: 100dvh;
@@ -1566,6 +1571,7 @@ async function show(r, push = true) {
   current = r;
   $('err').textContent = '';
   $('main').hidden = false; $('welcome').hidden = true;
+  if (document.documentElement.classList.contains('home')) { document.documentElement.classList.remove('home'); setBarH(); }
   $('ref').textContent = refLabel(r);
   document.title = `${refLabel(r)} · Bible Study Commentary`;
   $('q').value = refLabel(r).replace('–', '-');
@@ -1699,6 +1705,7 @@ function goHome() {
   if (pg) { pg.classList.remove('page'); document.documentElement.classList.remove('paged'); pg.open = false; }
   if (document.documentElement.classList.contains('passage-full')) setFull(false);
   $('err').textContent = ''; $('main').hidden = true; $('welcome').hidden = false;
+  document.documentElement.classList.add('home'); setBarH();
   $('text').innerHTML = ''; $('ref').textContent = '';
   document.title = 'Bible Study Commentary';
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
@@ -1712,7 +1719,7 @@ window.addEventListener('hashchange', () => {
 });
 
 setTranslation(translation);
-{ const r0 = hashToRef(location.hash.slice(1)); if (r0) show(r0, false); }
+{ const r0 = hashToRef(location.hash.slice(1)); if (r0) show(r0, false); else { document.documentElement.classList.add('home'); setBarH(); } }
 </script>
 </body>
 </html>
