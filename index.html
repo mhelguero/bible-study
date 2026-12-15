@@ -77,8 +77,8 @@ button, input { font: inherit; color: inherit; }
 .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: .02em; margin: 0; color: var(--muted); text-transform: uppercase; }
 .search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; } /* row 1: passage; row 2: translation + Search */
 .search .qwrap { grid-column: 1 / -1; }
-.search .tr-pick { display: flex; }
-.search .tr-pick select { width: 100%; min-height: 44px; }
+.search .tr-pick { display: flex; justify-self: start; } /* only as wide as the translation names need */
+.search .tr-pick select { min-height: 44px; min-width: 190px; }
 .search input {
   flex: 1; min-width: 0;
   padding: 11px 14px;
