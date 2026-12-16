@@ -400,7 +400,8 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
   .bar-inner { max-width: none; padding: 0 8px; }
   .welcome { width: var(--left-w); box-sizing: border-box; margin: 0; padding-top: calc(var(--bar-h, 0px) + 40px); }
   /* start page (no passage yet): the header and search are centred across the whole window */
-  html.home .bar { position: sticky; width: auto; border-right: 0; }
+  html.home .bar { position: sticky; width: auto; border-right: 0; transform: none !important; } /* ignore a slid-away passage column */
+  html.home .side-toggle { display: none; }
   html.home .bar-inner { max-width: 760px; margin: 0 auto; padding: 0; }
   html.home .welcome { width: auto; max-width: 760px; margin: 0 auto; padding-top: 56px; font-size: 17px; }
   html.home .resizer { display: none; }
