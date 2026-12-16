@@ -171,21 +171,22 @@ html.passage-full .scripture .vt.hov { background: var(--hl-strong); -webkit-box
 .scripture .v[role="button"]:hover, .scripture .v[role="button"]:focus-visible { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); outline: none; }
 .ctx-toggle { display: none; }
 .vnav.vnav-top { display: none; }
-@media (max-width: 1023px) {
-  .vnav.vnav-top:not(:empty) { display: flex; } /* phones: previous / next chapter under the search bar */
-  .vnav-top button { min-height: 36px; padding: 6px 12px; }
-}
-@media (max-width: 1023px) { .comms > .vnav:not(.vnav-bottom) { display: none; } }
-@media (max-width: 1023px) {
-  #text.ctx-hide .pout, #text.ctx-hide .vt.out, #text.ctx-hide .v.vout { display: none; }
-  #text.ctx-hide .vt.in { background: none; } /* only the searched verses are showing */
-  #text .vt.focus, #text.ctx-hide .vt.in.focus { background: var(--hl-strong); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .12em 0; }
-  #text .vt { cursor: pointer; }
-  .ctx-toggle:not([hidden]) {
+/* phones, and desktop outside the study view */
+  html:not(.study) .vnav.vnav-top:not(:empty) { display: flex; } /* phones: previous / next chapter under the search bar */
+  html:not(.study) .vnav-top button { min-height: 36px; padding: 6px 12px; }
+
+/* phones, and desktop outside the study view */ html:not(.study) .comms > .vnav:not(.vnav-bottom) { display: none; }
+
+/* phones, and desktop outside the study view */
+  html:not(.study) #text.ctx-hide .pout, html:not(.study) #text.ctx-hide .vt.out, html:not(.study) #text.ctx-hide .v.vout { display: none; }
+  html:not(.study) #text.ctx-hide .vt.in { background: none; } /* only the searched verses are showing */
+  html:not(.study) #text .vt.focus, html:not(.study) #text.ctx-hide .vt.in.focus { background: var(--hl-strong); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: .12em 0; }
+  html:not(.study) #text .vt { cursor: pointer; }
+  html:not(.study) .ctx-toggle:not([hidden]) {
     display: inline-flex; margin-top: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
     border-radius: 8px; padding: 8px 12px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
   }
-}
+
 /* the note a clicked verse points to flashes briefly */
 @keyframes flash { from { background: color-mix(in srgb, var(--accent) 28%, transparent); } to { background: transparent; } }
 .flash { animation: flash 1.6s ease-out; border-radius: 6px; }
@@ -202,38 +203,38 @@ a.xref:hover { color: var(--accent); text-decoration-color: currentColor; }
 .refpop .go { margin-top: 10px; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .kbd-hint { display: none; }
 .selbar { display: none; }
-@media (max-width: 1023px) {
-  .selbar {
+/* phones, and desktop outside the study view */
+  html:not(.study) .selbar {
     display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 65; transform: translateY(110%);
     transition: transform .28s ease; pointer-events: none;
   }
-  .selbar.on { transform: none; pointer-events: auto; }
-  html.paged .selbar { transform: translateY(110%); pointer-events: none; } /* hidden behind a full-screen commentary */
-  .selrow {
+  html:not(.study) .selbar.on { transform: none; pointer-events: auto; }
+  html:not(.study).paged .selbar { transform: translateY(110%); pointer-events: none; } /* hidden behind a full-screen commentary */
+  html:not(.study) .selrow {
     display: flex; align-items: center; gap: 8px; background: var(--surface); border-top: 1px solid var(--line);
     box-shadow: 0 -8px 24px rgba(0,0,0,.12); padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
     position: relative; z-index: 2;
   }
-  .selx { border: 0; background: var(--chip); color: var(--ink); width: 36px; height: 36px; border-radius: 50%; font-size: 15px; cursor: pointer; flex: none; }
-  .sellbl { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .selbtn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-  .selbtn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  .selbtn .car { display: inline-block; transition: transform .2s; }
-  .selbtn[aria-expanded="true"] .car { transform: rotate(180deg); }
-  .selmenu {
+  html:not(.study) .selx { border: 0; background: var(--chip); color: var(--ink); width: 36px; height: 36px; border-radius: 50%; font-size: 15px; cursor: pointer; flex: none; }
+  html:not(.study) .sellbl { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html:not(.study) .selbtn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  html:not(.study) .selbtn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  html:not(.study) .selbtn .car { display: inline-block; transition: transform .2s; }
+  html:not(.study) .selbtn[aria-expanded="true"] .car { transform: rotate(180deg); }
+  html:not(.study) .selmenu {
     position: absolute; left: 8px; right: 8px; bottom: 100%; z-index: 1; display: grid; gap: 6px; padding: 10px;
     background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,.14);
     transform: translateY(calc(100% + 80px)); transition: transform .28s ease; visibility: hidden;
   }
-  .selmenu.on { transform: none; visibility: visible; }
-  .selmenu button {
+  html:not(.study) .selmenu.on { transform: none; visibility: visible; }
+  html:not(.study) .selmenu button {
     display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line);
     background: var(--surface); color: var(--ink); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
   }
-  .selmenu button small { grid-column: 2; font-size: 12px; font-weight: 500; color: var(--muted); }
-  .selmenu .dot { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--stripe); }
-  body.selecting main { padding-bottom: 96px; } /* room for the bar */
-}
+  html:not(.study) .selmenu button small { grid-column: 2; font-size: 12px; font-weight: 500; color: var(--muted); }
+  html:not(.study) .selmenu .dot { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--stripe); }
+  html:not(.study) body.selecting main { padding-bottom: 96px; }
+
 .dl-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; box-sizing: border-box;
   border: 1px dashed var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 8px 12px;
@@ -258,8 +259,8 @@ a.xref:hover { color: var(--accent); text-decoration-color: currentColor; }
 .tool:hover { color: var(--ink); }
 #bm[aria-pressed="true"] { color: var(--accent); --bmfill: var(--accent); }
 @media (min-width: 1024px) {
-  .kbd-hint { display: block; margin: 14px 0 0; font-size: 12px; color: var(--muted); line-height: 2; }
-  .kbd-hint kbd { font: inherit; font-weight: 700; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface); color: var(--ink); }
+  html.study .kbd-hint { display: block; margin: 14px 0 0; font-size: 12px; color: var(--muted); line-height: 2; }
+  html.study .kbd-hint kbd { font: inherit; font-weight: 700; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface); color: var(--ink); }
 }
 /* text size (A− / A+), scales the passage and the commentaries */
 :root { --ts: 1; }
@@ -390,88 +391,100 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
    The passage column (search header, passage, verse buttons, copyright) sits against the left edge; the
    commentary panel fills the rest of the window and scrolls on its own. The passage column can slide away
    to the left (html.side-hidden), giving the panel the whole width. */
-.tabs, .vnav-desk, .side-toggle, .resizer, .pfull { display: none; }
+.tabs, .vnav-desk, .side-toggle, .resizer, .pfull, .study-btn, .tabs-close { display: none; }
+/* desktop passage view: a Commentaries button in the header opens the study (side by side) view */
 @media (min-width: 1024px) {
-  :root { --left-w: clamp(360px, 32vw, 520px); }
-  .bar {
+  html:not(.study):not(.home) .study-btn {
+    display: inline-flex; align-items: center; gap: 8px; margin-left: auto; border: 1px solid var(--accent); background: var(--accent);
+    color: var(--accent-ink); border-radius: 8px; padding: 7px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  html.study .tabs-close {
+    display: flex; align-items: center; justify-content: center; flex: none; width: 52px; border: 0; border-left: 1px solid var(--line);
+    background: none; color: var(--muted); font-size: 18px; cursor: pointer;
+  }
+  html.study .tabs-close:hover { color: var(--ink); background: var(--chip); }
+}
+@media (min-width: 1024px) {
+  html.study { --left-w: clamp(360px, 32vw, 520px); }
+  html.study .bar {
     position: fixed; top: 0; left: 0; width: var(--left-w); z-index: 6; box-sizing: border-box;
     border-right: 1px solid var(--line); transition: transform .3s ease;
   }
-  .bar-inner { max-width: none; padding: 0 8px; }
-  .welcome { width: var(--left-w); box-sizing: border-box; margin: 0; padding-top: calc(var(--bar-h, 0px) + 40px); }
+  html.study .bar-inner { max-width: none; padding: 0 8px; }
+  html.study .welcome { width: var(--left-w); box-sizing: border-box; margin: 0; padding-top: calc(var(--bar-h, 0px) + 40px); }
   /* start page (no passage yet): the header and search are centred across the whole window */
-  html.home .bar { position: sticky; width: auto; border-right: 0; transform: none !important; } /* ignore a slid-away passage column */
-  html.home .side-toggle { display: none; }
-  html.home .bar-inner { max-width: 760px; margin: 0 auto; padding: 0; }
-  html.home .welcome { width: auto; max-width: 760px; margin: 0 auto; padding-top: 56px; font-size: 17px; }
-  html.home .resizer { display: none; }
-  main {
+  html.study.home .bar { position: sticky; width: auto; border-right: 0; transform: none !important; } /* ignore a slid-away passage column */
+  html.study.home .side-toggle { display: none; }
+  html.study.home .bar-inner { max-width: 760px; margin: 0 auto; padding: 0; }
+  html.study.home .welcome { width: auto; max-width: 760px; margin: 0 auto; padding-top: 56px; font-size: 17px; }
+  html.study.home .resizer { display: none; }
+  html.study main {
     width: var(--left-w); max-width: none; margin: 0; box-sizing: border-box; border-right: 1px solid var(--line);
     padding: calc(var(--bar-h, 0px) + 20px) 24px 0; min-height: 100vh; min-height: 100dvh;
   }
-  main > .passage, main > .site-foot { transition: transform .3s ease; }
-  .vnav-desk { display: flex; margin-top: 8px; }
-  main > .comms {
+  html.study main > .passage, html.study main > .site-foot { transition: transform .3s ease; }
+  html.study .vnav-desk { display: flex; margin-top: 8px; }
+  html.study main > .comms {
     position: fixed; top: 0; bottom: 0; right: 0; left: var(--left-w); z-index: 5;
     display: flex; flex-direction: column; gap: 0; overflow: hidden; background: var(--surface);
     transition: left .3s ease;
   }
-  .comms > .comms-h, .comms > .vnav { display: none; }
-  .tabs { display: flex; flex: none; align-items: stretch; border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
-  .tabs button[data-for] {
+  html.study .comms > .comms-h, html.study .comms > .vnav { display: none; }
+  html.study .tabs { display: flex; flex: none; align-items: stretch; border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+  html.study .tabs button[data-for] {
     flex: 1; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); cursor: pointer;
     font: inherit; font-size: 15px; font-weight: 600; padding: 15px 12px 12px; min-height: 52px;
   }
-  .tabs button[data-for]:hover { color: var(--ink); }
-  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--stripe); }
-  .side-toggle {
+  html.study .tabs button[data-for]:hover { color: var(--ink); }
+  html.study .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--stripe); }
+  html.study .side-toggle {
     display: flex; align-items: center; gap: 6px; flex: none; border: 0; border-right: 1px solid var(--line); background: none;
     color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; padding: 0 14px;
   }
-  .side-toggle:hover { color: var(--ink); background: var(--chip); }
-  .side-toggle svg { transition: transform .3s ease; }
-  .side-toggle .lbl { display: none; }
-  html.side-hidden .side-toggle .lbl { display: inline; }
-  html.side-hidden .side-toggle svg { transform: rotate(180deg); }
-  html.side-hidden .bar, html.side-hidden main > .passage, html.side-hidden main > .site-foot { transform: translateX(calc(-1 * var(--left-w) - 2px)); }
-  html.side-hidden main > .comms { left: 0; }
-  html.side-hidden body { overflow: hidden; }
+  html.study .side-toggle:hover { color: var(--ink); background: var(--chip); }
+  html.study .side-toggle svg { transition: transform .3s ease; }
+  html.study .side-toggle .lbl { display: none; }
+  html.study.side-hidden .side-toggle .lbl { display: inline; }
+  html.study.side-hidden .side-toggle svg { transform: rotate(180deg); }
+  html.study.side-hidden .bar, html.study.side-hidden main > .passage, html.study.side-hidden main > .site-foot { transform: translateX(calc(-1 * var(--left-w) - 2px)); }
+  html.study.side-hidden main > .comms { left: 0; }
+  html.study.side-hidden body { overflow: hidden; }
   /* drag the divider to resize the passage column (double-click it to reset) */
-  .resizer {
+  html.study .resizer {
     display: block; position: fixed; top: 0; bottom: 0; left: calc(var(--left-w) - 4px); width: 9px; z-index: 8;
     cursor: col-resize; touch-action: none; transition: left .3s ease;
   }
-  .resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: transparent; transition: background .15s; }
-  .resizer:hover::after, .resizer:focus-visible::after, html.resizing .resizer::after { background: var(--accent); width: 2px; }
-  html.resizing, html.resizing * { cursor: col-resize !important; user-select: none; }
-  html.resizing iframe { pointer-events: none; }
-  html.resizing .bar, html.resizing main > *, html.resizing .resizer { transition: none !important; }
-  html.side-hidden .resizer { display: none; }
+  html.study .resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: transparent; transition: background .15s; }
+  html.study .resizer:hover::after, html.study .resizer:focus-visible::after, html.study.resizing .resizer::after { background: var(--accent); width: 2px; }
+  html.study.resizing, html.study.resizing * { cursor: col-resize !important; user-select: none; }
+  html.study.resizing iframe { pointer-events: none; }
+  html.study.resizing .bar, html.study.resizing main > *, html.study.resizing .resizer { transition: none !important; }
+  html.study.side-hidden .resizer { display: none; }
   /* full-screen passage */
-  .pfull {
+  html.study .pfull {
     display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); height: 32px; box-sizing: border-box;
     background: var(--surface); color: var(--muted); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
   }
-  .pfull:hover { color: var(--ink); }
-  html.passage-full { --left-w: 100vw !important; }
-  html.passage-full main > .comms, html.passage-full .resizer { display: none; }
-  html.passage-full main { border-right: 0; }
-  html.passage-full main > .passage, html.passage-full main > .site-foot, html.passage-full .bar-inner { width: 100%; max-width: 900px; margin-left: auto; margin-right: auto; }
-  html.passage-full .scripture { font-size: calc(22px * var(--ts)); max-width: none; }
-  html.passage-full .brand { justify-content: flex-start; }
-  html.passage-full .brand .tr-pick { margin-left: auto; }
-  html.passage-full .brand .ref-tools { margin-left: 0; }
-  .comms > details.c { display: none; border: 0; border-radius: 0; background: none; }
-  .comms > details.c[open] { display: block; }
-  .comms > details.c > summary { display: none; }
-  .comms > details.c[open] > .c-body {
+  html.study .pfull:hover { color: var(--ink); }
+  html.study.passage-full { --left-w: 100vw !important; }
+  html.study.passage-full main > .comms, html.study.passage-full .resizer { display: none; }
+  html.study.passage-full main { border-right: 0; }
+  html.study.passage-full main > .passage, html.study.passage-full main > .site-foot, html.study.passage-full .bar-inner { width: 100%; max-width: 900px; margin-left: auto; margin-right: auto; }
+  html.study.passage-full .scripture { font-size: calc(22px * var(--ts)); max-width: none; }
+  html.study.passage-full .brand { justify-content: flex-start; }
+  html.study.passage-full .brand .tr-pick { margin-left: auto; }
+  html.study.passage-full .brand .ref-tools { margin-left: 0; }
+  html.study .comms > details.c { display: none; border: 0; border-radius: 0; background: none; }
+  html.study .comms > details.c[open] { display: block; }
+  html.study .comms > details.c > summary { display: none; }
+  html.study .comms > details.c[open] > .c-body {
     height: calc(100vh - 55px); height: calc(100dvh - 55px);
     overflow-y: auto; overscroll-behavior: contain; border-top: 0; padding: 24px 40px 32px; align-content: start;
   }
-  .comms > details.c[open] > #ew-body { overflow: hidden; display: flex; flex-direction: column; padding: 0; gap: 0; }
-  .comms > details.c[open] > #ew-body > .ew-chap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; }
-  .comms > details.c[open] > #ew-body .ew-jumps { flex: none; padding: 8px 16px; box-shadow: 0 1px 0 var(--line); }
-  .comms > details.c[open] > #ew-body .ew-frame { flex: 1; min-height: 0; height: auto; }
+  html.study .comms > details.c[open] > #ew-body { overflow: hidden; display: flex; flex-direction: column; padding: 0; gap: 0; }
+  html.study .comms > details.c[open] > #ew-body > .ew-chap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; }
+  html.study .comms > details.c[open] > #ew-body .ew-jumps { flex: none; padding: 8px 16px; box-shadow: 0 1px 0 var(--line); }
+  html.study .comms > details.c[open] > #ew-body .ew-frame { flex: 1; min-height: 0; height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
 </style>
@@ -481,6 +494,10 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
   <div class="bar-inner">
     <div class="brand">
       <h1>Bible Study Commentary</h1>
+      <button type="button" class="study-btn" id="to-study" title="Show the passage and commentaries side by side (1, 2, 3)">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="5" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8.5" y="2.5" width="6" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        Commentaries
+      </button>
     </div>
     <form class="search" id="search-form" autocomplete="off">
       <label for="q" class="sr" style="position:absolute;left:-9999px">Passage</label>
@@ -539,6 +556,7 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
       <button type="button" role="tab" data-for="c-ew" style="--stripe: var(--ew)">Enduring Word</button>
       <button type="button" role="tab" data-for="c-cl" style="--stripe: var(--bh)">Classic Commentaries</button>
       <button type="button" role="tab" data-for="c-mh" style="--stripe: var(--mh)">Matthew Henry</button>
+      <button type="button" class="tabs-close" id="to-read" title="Back to the passage view (Esc)" aria-label="Close the commentaries">✕</button>
     </div>
     <nav class="vnav" aria-label="Previous and next verse"></nav>
 
@@ -1137,7 +1155,21 @@ document.querySelectorAll('details.c > summary').forEach(s => s.addEventListener
 }));
 // Desktop split view: the commentaries are tabs beside the passage instead of full-screen pages.
 const splitMQ = matchMedia('(min-width: 1024px)');
-const isSplit = () => splitMQ.matches;
+// The side-by-side layout is the desktop "study view" (html.study); otherwise desktop looks like a phone.
+const isSplit = () => splitMQ.matches && document.documentElement.classList.contains('study');
+function setStudy(on) {
+  const root = document.documentElement;
+  on = on && splitMQ.matches;
+  if (on === root.classList.contains('study')) return;
+  const pg = document.querySelector('details.c.page'); if (pg) pg.classList.remove('page');
+  root.classList.remove('paged');
+  if (!on && root.classList.contains('passage-full')) setFull(false);
+  if (on) selExit();
+  document.querySelectorAll('details.c[open]').forEach(d => { d.open = false; });
+  root.classList.toggle('study', on);
+  setBarH(); fitEW(); scrollTo({ top: 0 });
+  if (on) { ensureTab(); setTimeout(scrollToVerses, 60); }
+}
 function setBarH() {
   const bar = document.querySelector('.bar');
   const pos = getComputedStyle(bar).position;
@@ -1209,7 +1241,10 @@ function setFull(on) {
 }
 document.querySelector('.pfull').addEventListener('click', () => { setSide(false); setFull(!rootEl.classList.contains('passage-full')); });
 try { if (localStorage.getItem('bsc-side') === '1') setSide(true); } catch (e) {}
+$('to-study').addEventListener('click', () => setStudy(true));
+$('to-read').addEventListener('click', () => setStudy(false));
 splitMQ.addEventListener('change', () => {
+  if (!splitMQ.matches) document.documentElement.classList.remove('study');
   setBarH();
   const pg = document.querySelector('details.c.page'); if (pg) pg.classList.remove('page');
   document.documentElement.classList.remove('paged');
@@ -1283,7 +1318,11 @@ document.addEventListener('keydown', e => {
   }
   const k = e.key;
   if (k === '/') { e.preventDefault(); qIn.focus(); qIn.select(); return; }
-  if (k === 'Escape') { closePop(); const pg = document.querySelector('details.c.page[open]'); if (pg) pg.open = false; return; }
+  if (k === 'Escape') {
+    closePop(); const pg = document.querySelector('details.c.page[open]');
+    if (pg) pg.open = false; else if (selSet.size) selExit(); else if (isSplit()) setStudy(false);
+    return;
+  }
   if (!current) return;
   if (k === 'ArrowLeft' || k === 'ArrowRight') {
     if (e.target.closest && e.target.closest('.resizer')) return;
@@ -1292,8 +1331,12 @@ document.addEventListener('keydown', e => {
   if (k === '+' || k === '=') { setTs(tsize + 0.1); return; }
   if (k === '-' || k === '_') { setTs(tsize - 0.1); return; }
   if (k === 'b' || k === 'B') { toggleBm(); return; }
+  if ((k === '1' || k === '2' || k === '3') && splitMQ.matches) {
+    const id = ['c-ew', 'c-cl', 'c-mh'][+k - 1];
+    try { localStorage.setItem('bsc-tab', id); } catch (e) {} // the study view opens on this tab
+    setStudy(true); setFull(false); setSide(false); openTab(id); return;
+  }
   if (!isSplit()) return;
-  if (k === '1' || k === '2' || k === '3') { setFull(false); setSide(false); openTab(['c-ew', 'c-cl', 'c-mh'][+k - 1]); return; }
   if (k === 'f' || k === 'F') { setSide(false); setFull(!rootEl.classList.contains('passage-full')); return; }
   if (k === '[') { setFull(false); setSide(!rootEl.classList.contains('side-hidden')); return; }
 });
@@ -1706,7 +1749,7 @@ function goHome() {
   if (pg) { pg.classList.remove('page'); document.documentElement.classList.remove('paged'); pg.open = false; }
   if (document.documentElement.classList.contains('passage-full')) setFull(false);
   $('err').textContent = ''; $('main').hidden = true; $('welcome').hidden = false;
-  document.documentElement.classList.add('home'); setBarH();
+  setStudy(false); document.documentElement.classList.add('home'); setBarH();
   $('text').innerHTML = ''; $('ref').textContent = '';
   document.title = 'Bible Study Commentary';
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
