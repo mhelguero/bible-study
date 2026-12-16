@@ -94,6 +94,6 @@ Keep each row's link as a fallback if the embed comes up blank.
 ## Phones: highlight mode
 - Tapping verses highlights them (tap again to un-highlight); a bar slides up from the bottom with ✕, the verses,
   Copy and "Commentary on v. N" (the first highlighted verse). Copy puts "Book c:v (translation)" and the text on
-  the clipboard and leaves highlight mode. The commentary menu opens the chosen commentary in place (not as a
-  full-screen page) at that verse, so the passage is a scroll up. ✕ or Back leaves highlight mode.
-- Tapping a commentary card itself still opens it as a full-screen page.
+  the clipboard and leaves highlight mode. The commentary menu opens the chosen commentary as a full-screen page at
+  that verse; a "← Back to <verses>" button (also on any commentary page) returns to the same place in the
+  passage with the verses still highlighted. ✕ or Back leaves highlight mode.
