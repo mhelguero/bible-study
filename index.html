@@ -236,6 +236,21 @@ a.xref:hover { color: var(--accent); text-decoration-color: currentColor; }
   html:not(.study) body.selecting main { padding-bottom: 96px; }
 
 .page-back { display: none; }
+/* on a full-screen commentary page the name is a dropdown of the other commentaries */
+.c-switch { display: none; }
+details.c.page[open] > summary .c-name { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 0; border-radius: 8px; }
+details.c.page[open] > summary .c-switch { display: inline; font-size: 13px; color: var(--muted); }
+.page-menu {
+  position: fixed; z-index: 67; min-width: 240px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.25); padding: 6px; display: grid; gap: 4px;
+}
+.page-menu[hidden] { display: none; }
+.page-menu button {
+  display: flex; align-items: center; gap: 10px; border: 0; background: none; color: var(--ink); text-align: left;
+  font: inherit; font-size: 15px; font-weight: 600; padding: 10px 12px; border-radius: 8px; cursor: pointer;
+}
+.page-menu button:hover { background: var(--chip); }
+.page-menu .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--stripe); flex: none; }
 html.paged .page-back {
   display: inline-flex; align-items: center; gap: 6px; position: fixed; z-index: 66; left: 50%; transform: translateX(-50%);
   bottom: calc(16px + env(safe-area-inset-bottom)); border: 0; background: var(--accent); color: var(--accent-ink);
@@ -570,7 +585,7 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
 
     <details class="c" id="c-ew" style="--stripe: var(--ew)">
       <summary>
-        <span><span class="c-name">Enduring Word</span><br><span class="c-by">David Guzik</span></span>
+        <span><span class="c-name">Enduring Word<span class="c-switch" aria-hidden="true">▾</span></span><br><span class="c-by">David Guzik</span></span>
         <span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </summary>
       <div class="c-body" id="ew-body"></div>
@@ -578,7 +593,7 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
 
     <details class="c" id="c-cl" style="--stripe: var(--bh)">
       <summary>
-        <span><span class="c-name">Classic Commentaries</span><br><span class="c-by">Barnes, Clarke, JFB, Poole, Wesley and more</span></span>
+        <span><span class="c-name">Classic Commentaries<span class="c-switch" aria-hidden="true">▾</span></span><br><span class="c-by">Barnes, Clarke, JFB, Poole, Wesley and more</span></span>
         <span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </summary>
       <div class="c-body" id="cl-body"></div>
@@ -586,7 +601,7 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
 
     <details class="c" id="c-mh" style="--stripe: var(--mh)">
       <summary>
-        <span><span class="c-name">Matthew Henry</span><br><span class="c-by">Commentary on the Whole Bible (complete)</span></span>
+        <span><span class="c-name">Matthew Henry<span class="c-switch" aria-hidden="true">▾</span></span><br><span class="c-by">Commentary on the Whole Bible (complete)</span></span>
         <span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </summary>
       <div class="c-body" id="mh-body"></div>
@@ -597,6 +612,11 @@ details.cl[open] > summary .chev { transform: rotate(180deg); }
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="page-menu" id="page-menu" role="menu" hidden>
+  <button type="button" role="menuitem" data-for="c-ew" style="--stripe: var(--ew)"><span class="dot"></span>Enduring Word</button>
+  <button type="button" role="menuitem" data-for="c-cl" style="--stripe: var(--bh)"><span class="dot"></span>Classic Commentaries</button>
+  <button type="button" role="menuitem" data-for="c-mh" style="--stripe: var(--mh)"><span class="dot"></span>Matthew Henry</button>
+</div>
 <button type="button" class="page-back" id="page-back">← <span class="lbl">Back to the passage</span></button>
 <div class="selbar" id="selbar" aria-hidden="true">
   <div class="selmenu" id="selmenu" role="menu" aria-label="Commentaries">
@@ -1268,15 +1288,36 @@ document.querySelectorAll('details.c').forEach(d => d.addEventListener('toggle',
     $('page-back').querySelector('.lbl').textContent = `Back to ${selSet.size ? selLabel() : refLabel(current)}`;
     d.querySelector('.c-body').scrollTop = 0;
     if (selVerse) { const v = selVerse; setTimeout(() => { if (d.open && selVerse === v) focusCommentaries(v); }, 120); }
-    try { history.pushState({ panel: d.id }, ''); } catch (e) {}
+    try { if (switching) { switching = false; history.replaceState({ panel: d.id }, ''); } else history.pushState({ panel: d.id }, ''); } catch (e) {}
   } else if (d.classList.contains('page')) {
     d.classList.remove('page'); document.documentElement.classList.remove('paged');
+    if (switching) return; // going straight to another commentary page
     scrollTo(0, pageScrollY);
     if (!closingByBack && history.state && history.state.panel === d.id) { selBack = true; history.back(); } // that Back only closes the page
     closingByBack = false;
   }
 }));
+// The name at the top of a full-screen commentary page opens a menu of the other commentaries; the one picked
+// opens at the same place (the highlighted verse, or the start of the searched passage).
+let switching = false;
+document.querySelectorAll('details.c > summary .c-name').forEach(n => n.addEventListener('click', e => {
+  const d = n.closest('details.c'); if (!d.classList.contains('page')) return; // normal cards: the name just opens it
+  e.preventDefault(); e.stopPropagation();
+  const m = $('page-menu');
+  if (!m.hidden) { m.hidden = true; return; }
+  m.querySelectorAll('button').forEach(b => { b.hidden = b.dataset.for === d.id; });
+  const r = n.getBoundingClientRect(); m.style.left = Math.max(8, r.left) + 'px'; m.style.top = (r.bottom + 6) + 'px'; m.hidden = false;
+}));
+$('page-menu').addEventListener('click', e => {
+  const b = e.target.closest('button[data-for]'); if (!b) return;
+  $('page-menu').hidden = true;
+  const from = document.querySelector('details.c.page[open]'), to = $(b.dataset.for);
+  if (!from || from === to) return;
+  switching = true; from.open = false; to.open = true;
+});
+document.addEventListener('click', e => { const m = $('page-menu'); if (!m.hidden && !e.target.closest('#page-menu, .c-name')) m.hidden = true; });
 addEventListener('popstate', () => {
+  $('page-menu').hidden = true;
   if (selBack) { selBack = false; return; }
   const d = document.querySelector('details.c.page[open]');
   if (d) { closingByBack = true; d.open = false; return; }
